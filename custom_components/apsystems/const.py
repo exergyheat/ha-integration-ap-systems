@@ -45,6 +45,18 @@ SCAN_INTERVAL_SYSTEM: Final = timedelta(minutes=5)
 SCAN_INTERVAL_DETAILS: Final = timedelta(minutes=30)
 SCAN_INTERVAL_REALTIME: Final = timedelta(minutes=1)
 
+# Daylight-aware adaptive polling
+# The APsystems OpenAPI is capped at 1000 calls/month. We make at most
+# DAILY_CALL_BUDGET calls per day (32 × 31 days = 992 ≤ 1000), spread evenly
+# across daylight hours and skipped entirely while the sun is below the
+# horizon. The coordinator wakes every SCAN_INTERVAL_CHECK to re-evaluate,
+# but only performs an HTTP request when the adaptive interval has elapsed.
+SUN_ENTITY_ID: Final = "sun.sun"
+DAILY_CALL_BUDGET: Final = 32
+SCAN_INTERVAL_CHECK: Final = timedelta(minutes=5)
+# Used only when sun.sun is unavailable; 24h / 45min ≈ 32 keeps us in budget.
+FALLBACK_INTERVAL: Final = timedelta(minutes=45)
+
 # System Types
 SYSTEM_TYPE_PV: Final = 1
 SYSTEM_TYPE_STORAGE: Final = 2
